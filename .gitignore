@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+IoT_Music_Mood_Analysis_ML_Report.docx
+PROJECT_HANDOFF.md
+Text_Summarization_using_LLM_Final.zip

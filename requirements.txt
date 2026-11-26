@@ -1,0 +1,9 @@
+datasets
+sumy
+nltk
+transformers==4.57.6
+torch
+rouge-score
+bert-score
+pandas
+sentence-transformers==3.3.1
