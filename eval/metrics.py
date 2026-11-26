@@ -7,7 +7,7 @@ Date Created      : 2026-09-13
 Date Last Modified: 2026-09-13
 Module            : EVAL
 File              : metrics.py
-About             : Scores extractive and LLM summaries against the
+About             : Scores extractive, LLM and RAG summaries against the
                     dataset's reference summaries using ROUGE-1/2/L
                     (lexical overlap) and BERTScore (semantic similarity),
                     then aggregates both into a single per-method

@@ -7,3 +7,4 @@ rouge-score
 bert-score
 pandas
 sentence-transformers==3.3.1
+matplotlib

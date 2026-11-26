@@ -4,18 +4,19 @@ Project           : Text Summarization using LLM
 Authors           : Subhajit Halder (Roll No: 24101106045)
                     Tanmoy Santra   (Roll No: 24101106011)
 Date Created      : 2026-09-13
-Date Last Modified: 2026-09-24
+Date Last Modified: 2026-11-26
 Module            : ROOT
 File              : main.py
 About             : Entry point. Loads a CNN/DailyMail subset, runs the
-                    extractive (TextRank), LLM (DistilBART), and RAG
-                    (FLAN-T5 + retrieved exemplars) summarizers over it,
-                    scores all three against the dataset's reference
-                    summaries, and writes the per-article detail plus the
-                    aggregate comparison table to results/.
+                    extractive (TextRank), LLM (DistilBART) and RAG
+                    (retrieval + FLAN-T5) summarizers over it, scores all
+                    three against the dataset's reference summaries, and
+                    writes the per-article detail plus the aggregate
+                    comparison table to results/.
 Revisions:
 - 2026-09-13  Initial implementation.
-- 2026-09-24  Added RAG-based summarization as a third comparison method.
+- 2026-09     Added the RAG summarizer as a third method.
+- 2026-11-26  Per-stage timing; create results/ if it is missing.
 ------------------------------------------------------------
 Disclaimer: This project has been developed solely to fulfil the
 submission requirements of the AI Assignment under the guidance of
@@ -23,6 +24,9 @@ Prof. Somenath Dhibar, Dept. of IT, Jalpaiguri Government Engineering
 College (JGEC), 2026.
 ------------------------------------------------------------
 """
+
+import os
+import time
 
 import pandas as pd
 
@@ -42,18 +46,21 @@ NUM_SAMPLES = 25
 RESULTS_DIR = "results"
 
 
+def _timed(label: str, fn, rows: list[dict]) -> list[dict]:
+    print(f"Running {label} summarization...")
+    start = time.perf_counter()
+    rows = fn(rows)
+    print(f"  done in {time.perf_counter() - start:.1f} s")
+    return rows
+
+
 def main() -> None:
     print(f"Loading {NUM_SAMPLES} articles from CNN/DailyMail (test split)...")
     rows = load_articles(num_samples=NUM_SAMPLES)
 
-    print("Running extractive (TextRank) summarization...")
-    rows = run_extractive(rows)
-
-    print("Running LLM (DistilBART) summarization...")
-    rows = run_llm(rows)
-
-    print("Running RAG (FLAN-T5 + retrieved exemplars) summarization...")
-    rows = run_rag(rows)
+    rows = _timed("extractive (TextRank)", run_extractive, rows)
+    rows = _timed("LLM (DistilBART)", run_llm, rows)
+    rows = _timed("RAG (retrieval + FLAN-T5)", run_rag, rows)
 
     print("Scoring against reference summaries (ROUGE + BERTScore)...")
     comparison = build_comparison_table(
@@ -65,6 +72,7 @@ def main() -> None:
         },
     )
 
+    os.makedirs(RESULTS_DIR, exist_ok=True)
     detail_path = f"{RESULTS_DIR}/per_article_summaries.csv"
     comparison_path = f"{RESULTS_DIR}/method_comparison.csv"
 
