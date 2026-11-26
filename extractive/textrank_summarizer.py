@@ -4,7 +4,7 @@ Project           : Text Summarization using LLM
 Authors           : Subhajit Halder (Roll No: 24101106045)
                     Tanmoy Santra   (Roll No: 24101106011)
 Date Created      : 2026-09-13
-Date Last Modified: 2026-09-13
+Date Last Modified: 2026-11-26
 Module            : EXTRACTIVE
 File              : textrank_summarizer.py
 About             : Extractive baseline summarizer built on the TextRank
@@ -14,6 +14,7 @@ About             : Extractive baseline summarizer built on the TextRank
                     point against llm/llm_summarizer.py.
 Revisions:
 - 2026-09-13  Initial implementation.
+- 2026-11-26  Download NLTK Punkt data automatically if it is missing.
 ------------------------------------------------------------
 Disclaimer: This project has been developed solely to fulfil the
 submission requirements of the AI Assignment under the guidance of
@@ -22,6 +23,7 @@ College (JGEC), 2026.
 ------------------------------------------------------------
 """
 
+import nltk
 from sumy.nlp.tokenizers import Tokenizer
 from sumy.parsers.plaintext import PlaintextParser
 from sumy.summarizers.text_rank import TextRankSummarizer
@@ -34,6 +36,20 @@ and the LLM summary instead of scaling with (and being unfairly rewarded
 or punished by) article length.
 '''
 _DEFAULT_SENTENCE_COUNT = 3
+
+
+# sumy's English tokenizer relies on NLTK's Punkt sentence-splitter data,
+# which a fresh install does not ship with. Fetch it once if missing so a
+# freshly cloned project runs without a manual nltk.download() step.
+def _ensure_punkt() -> None:
+    for resource, package in (("tokenizers/punkt", "punkt"), ("tokenizers/punkt_tab", "punkt_tab")):
+        try:
+            nltk.data.find(resource)
+        except LookupError:
+            nltk.download(package, quiet=True)
+
+
+_ensure_punkt()
 
 
 # Wraps sumy's TextRank pipeline so callers don't need to touch its

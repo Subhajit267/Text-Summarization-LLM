@@ -3,18 +3,18 @@
 Project           : Text Summarization using LLM
 Authors           : Subhajit Halder (Roll No: 24101106045)
                     Tanmoy Santra   (Roll No: 24101106011)
-Date Created      : 2026-09-24
-Date Last Modified: 2026-09-24
+Date Created      : 2026-09
+Date Last Modified: 2026-11-26
 Module            : RAG
 File              : retriever.py
-About             : Builds a searchable knowledge base of (article,
-                    reference_summary) exemplar pairs and retrieves the
-                    exemplars most semantically similar to a new article,
-                    using sentence-embedding cosine similarity. This is the
-                    "R" (retrieval) half of rag_summarizer.py's
-                    retrieval-augmented generation pipeline.
+About             : Knowledge base of (article, human summary) exemplar
+                    pairs. Embeds every exemplar article once with
+                    sentence-transformers/all-MiniLM-L6-v2 and answers
+                    top-k cosine-similarity queries with a plain numpy dot
+                    product -- no vector database is needed at this scale.
 Revisions:
-- 2026-09-24  Initial implementation.
+- 2026-09     Initial implementation.
+- 2026-11-26  Re-added to the code bundle (was missing from the zip).
 ------------------------------------------------------------
 Disclaimer: This project has been developed solely to fulfil the
 submission requirements of the AI Assignment under the guidance of
@@ -26,43 +26,46 @@ College (JGEC), 2026.
 import numpy as np
 from sentence_transformers import SentenceTransformer
 
-_EMBED_MODEL_NAME = "sentence-transformers/all-MiniLM-L6-v2"
+_EMBEDDING_MODEL = "sentence-transformers/all-MiniLM-L6-v2"
 
 '''
-Loaded lazily and cached at module scope, same reasoning as
-llm/llm_summarizer.py's _summarizer: constructing the embedder loads model
-weights from disk, which should happen once per process, not once per
-article or once per knowledge base.
+Cached at module scope for the same reason llm_summarizer caches its
+pipeline: loading the embedding model is expensive, so it happens once per
+process, not once per query.
 '''
 _embedder = None
 
 
-def _get_embedder():
+def _get_embedder() -> SentenceTransformer:
     global _embedder
     if _embedder is None:
-        _embedder = SentenceTransformer(_EMBED_MODEL_NAME)
+        _embedder = SentenceTransformer(_EMBEDDING_MODEL)
     return _embedder
 
 
-# Holds a fixed pool of exemplar articles (each with its own human
-# reference_summary) as normalized sentence embeddings, and answers
-# "which exemplars are most similar to this new article" queries via
-# cosine similarity. Built once per process and reused for every article
-# in the evaluation set.
+# Encodes texts into L2-normalised 384-dim vectors. Because every vector has
+# unit length, cosine similarity between two of them is just their dot
+# product.
+def embed(texts: list[str]) -> np.ndarray:
+    return _get_embedder().encode(
+        texts,
+        normalize_embeddings=True,
+        convert_to_numpy=True,
+        show_progress_bar=False,
+    )
+
+
 class KnowledgeBase:
+    # `exemplars` are rows in the usual {id, article, reference_summary}
+    # shape. Their articles are embedded once, here, and kept in memory.
     def __init__(self, exemplars: list[dict]):
         self.exemplars = exemplars
-        embedder = _get_embedder()
-        texts = [row["article"] for row in exemplars]
-        self.embeddings = embedder.encode(texts, normalize_embeddings=True, show_progress_bar=False)
+        self.matrix = embed([row["article"] for row in exemplars])
 
-    # Returns the `k` exemplars whose articles are most similar in meaning
-    # to `article_text`. Cosine similarity reduces to a plain dot product
-    # here because every embedding (exemplars and query alike) is
-    # normalized to unit length.
-    def top_k(self, article_text: str, k: int = 3) -> list[dict]:
-        embedder = _get_embedder()
-        query = embedder.encode([article_text], normalize_embeddings=True, show_progress_bar=False)[0]
-        scores = self.embeddings @ query
-        top_indices = np.argsort(-scores)[:k]
-        return [self.exemplars[i] for i in top_indices]
+    # Returns the k exemplars most similar to `article_text`, best first,
+    # each paired with its cosine-similarity score.
+    def top_k(self, article_text: str, k: int = 2) -> list[tuple[dict, float]]:
+        query = embed([article_text])[0]
+        scores = self.matrix @ query
+        best = np.argsort(-scores)[:k]
+        return [(self.exemplars[i], float(scores[i])) for i in best]

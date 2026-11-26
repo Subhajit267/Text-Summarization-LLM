@@ -4,7 +4,7 @@ Project           : Text Summarization using LLM
 Authors           : Subhajit Halder (Roll No: 24101106045)
                     Tanmoy Santra   (Roll No: 24101106011)
 Date Created      : 2026-09-13
-Date Last Modified: 2026-09-13
+Date Last Modified: 2026-11-26
 Module            : LLM
 File              : llm_summarizer.py
 About             : Abstractive summarizer used as the comparison point
@@ -15,6 +15,7 @@ About             : Abstractive summarizer used as the comparison point
                     needs no paid API key to generate LLM summaries.
 Revisions:
 - 2026-09-13  Initial implementation.
+- 2026-11-26  Documented the decoding settings actually in effect.
 ------------------------------------------------------------
 Disclaimer: This project has been developed solely to fulfil the
 submission requirements of the AI Assignment under the guidance of
@@ -50,6 +51,11 @@ def summarize_llm(text: str, max_length: int = 130, min_length: int = 30) -> str
     # truncation=True is required because news articles routinely exceed
     # DistilBART's 1024-token input limit; without it, the call raises
     # instead of summarizing the first 1024 tokens.
+    #
+    # Decoding: the checkpoint's own summarization defaults still apply --
+    # beam search with num_beams=4, length_penalty=2.0,
+    # no_repeat_ngram_size=3 -- only the length bounds are overridden here.
+    # With do_sample=False this is fully deterministic.
     result = summarizer(
         text,
         max_length=max_length,
