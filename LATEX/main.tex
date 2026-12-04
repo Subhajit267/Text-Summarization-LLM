@@ -1,0 +1,1189 @@
+% ============================================================
+%  Text Summarization using LLM -- Project Report
+%  JGEC, Dept. of Information Technology -- AI Assignment
+%  Build:  pdflatex main.tex  (run twice for TOC / references)
+%  All numbers come from generated/numbers.tex, which
+%  tools/gen_assets.py builds from code/results/*.csv.
+% ============================================================
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{newtxtext,newtxmath}
+\renewcommand{\ttdefault}{lmtt} % monospace without slashed zeros
+\usepackage{microtype}
+\setlength{\emergencystretch}{3em} % lets lines with long \code{...} names wrap cleanly
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{enumitem}
+\usepackage{amsmath}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,shapes.geometric,fit,backgrounds}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{setspace}
+\usepackage[most]{tcolorbox}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+
+\input{generated/numbers.tex}
+
+% ---------- GitHub link: replace once the repository is uploaded ----------
+\newcommand{\githubURL}{https://github.com/Subhajit267/Text-Summarization-LLM}
+
+% ---------- look & feel ----------
+\definecolor{jgecblue}{RGB}{20,60,120}
+\definecolor{codebg}{RGB}{247,247,249}
+\definecolor{codeframe}{RGB}{200,200,210}
+\definecolor{cExt}{RGB}{214,120,60}
+\definecolor{cRag}{RGB}{60,140,110}
+\definecolor{cLlm}{RGB}{50,90,170}
+
+\titleformat{\section}{\Large\bfseries\color{jgecblue}}{\thesection}{0.8em}{}
+\titleformat{\subsection}{\large\bfseries\color{jgecblue}}{\thesubsection}{0.8em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries}{\thesubsubsection}{0.8em}{}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Text Summarization using LLM}
+\fancyhead[R]{\small JGEC -- Dept. of IT}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\setlength{\headheight}{15pt}
+
+\onehalfspacing
+\setlist{itemsep=2pt,topsep=4pt}
+
+\lstset{
+  basicstyle=\ttfamily\footnotesize,
+  backgroundcolor=\color{codebg},
+  frame=single, rulecolor=\color{codeframe},
+  breaklines=true, breakatwhitespace=false,
+  columns=fullflexible, keepspaces=true,
+  showstringspaces=false,
+  keywordstyle=\color{jgecblue}\bfseries,
+  commentstyle=\color{gray}\itshape,
+  stringstyle=\color{cRag!80!black},
+  numbers=left, numberstyle=\tiny\color{gray}, xleftmargin=1.6em,
+  literate={--}{{-{}-}}2
+}
+
+\newtcolorbox{keybox}[1][]{colback=jgecblue!4,colframe=jgecblue!70,
+  fonttitle=\bfseries,boxrule=0.6pt,arc=2pt,left=6pt,right=6pt,top=4pt,bottom=4pt,#1}
+\newtcolorbox{notebox}{colback=yellow!6,colframe=orange!70!black,boxrule=0.5pt,arc=2pt,
+  left=6pt,right=6pt,top=3pt,bottom=3pt}
+
+\newcommand{\code}[1]{\texttt{#1}}
+
+\begin{document}
+
+% ============================================================
+%  TITLE PAGE
+% ============================================================
+\begin{titlepage}
+  \centering
+  {\Large\bfseries JALPAIGURI GOVERNMENT ENGINEERING COLLEGE\par}
+  \vspace{0.2cm}
+  {\large Department of Information Technology\par}
+  \vspace{0.8cm}
+  \includegraphics[width=4cm]{figures/jgec_logo.png}\par
+  \vspace{1.0cm}
+  {\color{jgecblue}\rule{\linewidth}{1pt}\par}
+  \vspace{0.3cm}
+  {\huge\bfseries Text Summarization using LLM\par}
+  \vspace{0.3cm}
+  {\large A Three-Way Comparative Study of Extractive, Abstractive and\\
+  Retrieval-Augmented Summarization on the CNN/DailyMail Corpus\par}
+  \vspace{0.3cm}
+  {\color{jgecblue}\rule{\linewidth}{1pt}\par}
+  \vspace{0.8cm}
+  {\large Project Report -- AI Assignment\par}
+  \vspace{1.2cm}
+  {\large\bfseries Submitted by\par}
+  \vspace{0.2cm}
+  \begin{tabular}{ll}
+    Subhajit Halder & Roll No.\ 24101106045 \\
+    Tanmoy Santra   & Roll No.\ 24101106011 \\
+  \end{tabular}\par
+  \vspace{1.0cm}
+  {\large\bfseries Under the guidance of\par}
+  \vspace{0.2cm}
+  {\large Prof.\ Somenath Dhibar\par}
+  {Department of Information Technology, JGEC\par}
+  \vfill
+  {\large November 2026\par}
+\end{titlepage}
+
+% ============================================================
+%  CERTIFICATE / ACKNOWLEDGEMENT
+% ============================================================
+\pagenumbering{roman}
+\section*{Certificate}
+\addcontentsline{toc}{section}{Certificate}
+
+This is to certify that the project report entitled \textbf{``Text Summarization using LLM''}
+is a bonafide record of the work carried out by \textbf{Subhajit Halder} (Roll No.\
+24101106045) and \textbf{Tanmoy Santra} (Roll No.\ 24101106011), students of the Department of
+Information Technology, Jalpaiguri Government Engineering College, under my guidance, in
+fulfillment of the requirements of the AI Assignment for the academic year 2026.
+
+\vspace{3cm}
+\noindent
+\begin{tabular}{@{}l@{}}
+\rule{6cm}{0.4pt}\\
+Prof.\ Somenath Dhibar\\
+Project Guide\\
+Department of Information Technology\\
+Jalpaiguri Government Engineering College
+\end{tabular}
+\hfill
+\begin{tabular}{@{}l@{}}
+\rule{4.5cm}{0.4pt}\\
+Date
+\end{tabular}
+
+\clearpage
+\section*{Acknowledgement}
+\addcontentsline{toc}{section}{Acknowledgement}
+
+We express our sincere gratitude to our guide, \textbf{Prof.\ Somenath Dhibar}, Department of
+Information Technology, Jalpaiguri Government Engineering College, for the guidance provided
+throughout this project. In particular, the suggestion to extend our original two-method
+comparison with a retrieval-augmented approach shaped the most interesting part of this work.
+
+We also thank the Department of Information Technology, JGEC, for providing the academic
+environment for this assignment, and the open-source community -- in particular the authors of
+the Hugging Face \code{transformers}, \code{datasets} and \code{sentence-transformers}
+libraries, \code{sumy}, \code{rouge-score} and \code{bert-score}, and the creators of the
+CNN/DailyMail dataset -- whose freely available work made this project possible.
+
+\vspace{1.5cm}
+\noindent Subhajit Halder \hfill Tanmoy Santra\\
+Roll No.\ 24101106045 \hfill Roll No.\ 24101106011
+
+\clearpage
+% ============================================================
+%  SUMMARY OF OUR WORK
+% ============================================================
+\section*{Summary of Our Work}
+\addcontentsline{toc}{section}{Summary of Our Work}
+
+Automatic text summarization condenses a long document into a short text that keeps its most
+important information. This project builds a single, controlled pipeline that runs
+\textbf{three different summarization strategies} over the \emph{same} \NumArticles{} news
+articles from the CNN/DailyMail benchmark, and scores every output against the \emph{same}
+human-written reference summaries with the \emph{same} metrics.
+
+\begin{enumerate}[leftmargin=1.6em]
+  \item \textbf{Extractive -- TextRank.} A graph-based, unsupervised algorithm (PageRank applied
+        to sentences) that copies the three most central sentences of the article. No training,
+        no neural network.
+  \item \textbf{Abstractive -- DistilBART.} The pre-trained transformer
+        \code{sshleifer/distilbart-cnn-12-6}, already fine-tuned on CNN/DailyMail, which generates
+        a new summary word by word instead of copying whole sentences.
+  \item \textbf{Retrieval-Augmented Generation (RAG) -- FLAN-T5 + retrieval.} For each article
+        we retrieve the two most similar (article, human summary) pairs from a 150-article
+        knowledge base built from the \emph{training} split, show them to the instruction-tuned
+        model \code{google/flan-t5-base} as worked examples, and let it write the summary. The
+        generator is never fine-tuned; it learns the summary style only from the retrieved
+        examples placed in its prompt.
+\end{enumerate}
+
+All three methods are evaluated with ROUGE-1, ROUGE-2, ROUGE-L (word overlap) and BERTScore
+(meaning similarity). The whole pipeline runs locally on a CPU-only laptop, with no paid API
+and no model training of our own.
+
+The full experiment was run end to end on our own machine for this report; it took about
+\TimeTotal{} minutes and reproduced exactly the scores of our earlier run, confirming that the
+pipeline is deterministic.
+
+\begin{keybox}[title=Key result (\NumArticles{} CNN/DailyMail test articles)]
+\centering
+\begin{tabular}{lcccc}
+\toprule
+Method & ROUGE-1 & ROUGE-2 & ROUGE-L & BERTScore F1 \\
+\midrule
+Extractive (TextRank)     & \RougeOneExt & \RougeTwoExt & \RougeLExt & \BertExt \\
+RAG (FLAN-T5 + retrieval) & \RougeOneRag & \RougeTwoRag & \RougeLRag & \BertRag \\
+Abstractive (DistilBART)  & \textbf{\RougeOneLlm} & \textbf{\RougeTwoLlm} & \textbf{\RougeLLlm} & \textbf{\BertLlm} \\
+\bottomrule
+\end{tabular}\par\medskip
+\raggedright
+DistilBART scores highest on every metric, RAG is second, and TextRank is last. RAG improves
+on the extractive baseline by \RougeTwoRagGain{} on ROUGE-2 without any task-specific training.
+\end{keybox}
+
+\enlargethispage{3\baselineskip}
+\noindent\textbf{Keywords:} automatic text summarization, extractive summarization, abstractive
+summarization, retrieval-augmented generation, large language models, TextRank, DistilBART,
+FLAN-T5, sentence embeddings, ROUGE, BERTScore, CNN/DailyMail.
+
+\clearpage
+\tableofcontents
+\clearpage
+\listoffigures
+\listoftables
+
+\section*{List of Abbreviations}
+\addcontentsline{toc}{section}{List of Abbreviations}
+\begin{tabular}{@{}ll@{}}
+BART & Bidirectional and Auto-Regressive Transformer \\
+BERT & Bidirectional Encoder Representations from Transformers \\
+CNN/DM & CNN/DailyMail dataset \\
+CPU / GPU & Central / Graphics Processing Unit \\
+FLAN & Fine-tuned LAnguage Net (instruction tuning) \\
+KB & Knowledge Base \\
+LCS & Longest Common Subsequence \\
+LLM & Large Language Model \\
+NLP & Natural Language Processing \\
+RAG & Retrieval-Augmented Generation \\
+ROUGE & Recall-Oriented Understudy for Gisting Evaluation \\
+T5 & Text-to-Text Transfer Transformer \\
+\end{tabular}
+
+\clearpage
+\pagenumbering{arabic}
+
+% ============================================================
+%  1. INTRODUCTION
+% ============================================================
+\section{Introduction}
+
+\subsection{Background}
+Every day an enormous amount of text is produced: news articles, research papers, reports,
+legal documents, e-mails. No person can read all of it. \emph{Automatic text summarization} is
+the task of producing a short version of a document that keeps its main points, so that a
+reader can understand the content in a fraction of the time. It is one of the classic problems
+of Natural Language Processing (NLP), and it has become far more practical in the last few
+years because of large pre-trained language models (LLMs) built on the transformer
+architecture.
+
+\subsection{Types of Text Summarization}
+Summarization methods fall into three broad families. A simple analogy helps: imagine asking
+three students to summarize a newspaper article.
+
+\begin{itemize}[leftmargin=1.6em]
+  \item \textbf{Extractive summarization} -- the first student takes a highlighter and marks the
+        three most important sentences, then hands those sentences over unchanged. The output is
+        always grammatical and faithful to the source, but it cannot shorten or rephrase a
+        sentence, and it cannot combine two ideas into one.
+  \item \textbf{Abstractive summarization} -- the second student reads the article and writes a
+        fresh summary in their own words. The output can be much more compact and human-like, but
+        there is a small risk of writing something the article never said (``hallucination'').
+  \item \textbf{Retrieval-augmented summarization} -- the third student has never been trained
+        to write news summaries, but before writing they are shown two similar articles together
+        with how an expert summarized them, and are asked to ``do it the same way''. This is the
+        idea behind Retrieval-Augmented Generation (RAG): generation is guided by examples
+        retrieved at the moment of answering, instead of by knowledge fixed during training.
+\end{itemize}
+
+Formally, given a document $D=\{s_1,\dots,s_n\}$ of $n$ sentences, an extractive summarizer
+selects a subset $S\subseteq D$ with $|S|=k$, whereas an abstractive summarizer models a
+conditional distribution $P(y\mid D)$ over output word sequences $y$ and generates a new
+sequence that need not appear in $D$ at all. Extractive summarization is therefore a
+\emph{ranking and selection} problem, while abstractive summarization is a \emph{conditional
+text generation} problem.
+
+\subsection{Motivation}
+Extractive, abstractive and retrieval-augmented summarizers are usually studied in separate
+papers, with different datasets, different sample sizes and different evaluation scripts. This
+makes it hard to answer a simple, practical question: \emph{on the same articles, judged the
+same way, how much better is one approach than another, and why?} We wanted to answer that
+question with numbers from our own experiment rather than from intuition.
+
+\subsection{Problem Statement}
+The problem addressed in this project is to design and implement one controlled pipeline in which an extractive method (TextRank), a
+fine-tuned abstractive LLM (DistilBART) and a retrieval-augmented LLM (FLAN-T5 with retrieved
+exemplars) summarize the same CNN/DailyMail articles, and to evaluate all three against the
+same human reference summaries using both lexical (ROUGE) and semantic (BERTScore) metrics.
+
+\subsection{Objectives}
+\begin{enumerate}[leftmargin=1.6em]
+  \item Load a fixed, reproducible subset of the CNN/DailyMail benchmark (version 3.0.0,
+        non-anonymized).
+  \item Implement an extractive summarizer with the TextRank algorithm.
+  \item Implement an abstractive summarizer with a locally run, pre-trained DistilBART model.
+  \item Implement a RAG summarizer: build a knowledge base of (article, human summary) pairs,
+        retrieve the most similar pairs for each new article using sentence embeddings, and use
+        them as few-shot examples for an instruction-tuned LLM.
+  \item Score all three methods with ROUGE-1/2/L and BERTScore and compare them in one table.
+  \item Analyze \emph{why} the methods rank the way they do, using per-article results and a
+        worked qualitative example.
+\end{enumerate}
+
+\subsection{Scope}
+All three summarizers are used for \emph{inference only}: TextRank has no learned parameters,
+and both DistilBART and FLAN-T5 are used exactly as publicly released. The evaluation set is
+deliberately kept small (\NumArticles{} articles) because everything runs on a CPU-only laptop.
+All three methods are deterministic, so re-running the pipeline reproduces the same numbers.
+
+\subsection{Organization of the Report}
+Section~\ref{sec:lit} reviews existing work on text summarization and identifies the gap this
+project addresses. Section~\ref{sec:method} describes what we built -- the three methods, the
+dataset and the evaluation -- and presents the performance results with screenshots of the
+actual run. Section~\ref{sec:conclusion} concludes, Section~\ref{sec:future} lists the future
+scope, and Section~\ref{sec:readme} describes the project's GitHub repository and its
+\code{README.md}.
+
+% ============================================================
+%  2. LITERATURE SURVEY
+% ============================================================
+\section{Already Done Works -- Literature Survey}
+\label{sec:lit}
+
+This section reviews the main lines of research that this project builds on, from early
+statistical methods to modern LLMs and retrieval-augmented generation.
+
+\subsection{Early Statistical Extractive Methods}
+The earliest summarizers were extractive and statistical. \textbf{Luhn (1958)} scored each
+sentence by the frequency of the significant words it contains and selected the highest-scoring
+sentences~\cite{luhn1958}. \textbf{Edmundson (1969)} added further cues -- the position of a
+sentence in the document, words from the title, and ``cue phrases'' such as \emph{in
+conclusion}~\cite{edmundson1969}. These methods are fast and transparent, but they look at
+each sentence on its own and ignore how sentences relate to each other.
+
+\subsection{Graph-Based Extractive Methods: TextRank and LexRank}
+\textbf{TextRank} (Mihalcea and Tarau, 2004)~\cite{textrank} and \textbf{LexRank} (Erkan and
+Radev, 2004)~\cite{lexrank} brought Google's PageRank idea to summarization. Sentences become
+nodes in a graph and are connected by edges weighted by their similarity; a sentence that is
+similar to many other important sentences is itself important. Both are unsupervised: they need
+no training data and work in any domain. Barrios et al.\ (2016)~\cite{barrios2016} studied
+alternative sentence-similarity functions for TextRank and showed that the choice of similarity
+measure noticeably affects summary quality. Graph-based methods remain a standard extractive
+baseline, which is why we use TextRank -- through the open-source \code{sumy}
+library~\cite{sumy} -- as ours.
+
+\subsection{Neural Sequence-to-Sequence Summarization}
+With deep learning, summarization became a generation task. \textbf{Rush et al.\
+(2015)}~\cite{rush2015} used an attention-based neural network to generate headline-style
+summaries. \textbf{Nallapati et al.\ (2016)}~\cite{nallapati2016} applied encoder--decoder
+recurrent networks to multi-sentence summaries and introduced the CNN/DailyMail summarization
+setting, built on the question-answering corpus of \textbf{Hermann et al.\
+(2015)}~\cite{hermann2015}. \textbf{See et al.\ (2017)}~\cite{see2017} proposed the
+pointer-generator network, which can either copy a word from the source or generate a new one,
+together with a coverage mechanism against repetition; they also introduced the
+\emph{non-anonymized} version of CNN/DailyMail used in this project.
+
+\subsection{Pre-trained Transformers for Summarization}
+The transformer (Vaswani et al., 2017)~\cite{vaswani2017} replaced recurrence with
+self-attention and made large-scale pre-training practical. \textbf{BERTSum} (Liu and Lapata,
+2019)~\cite{liu2019} showed that a pre-trained BERT encoder improves both extractive and
+abstractive summarization. \textbf{BART} (Lewis et al., 2020)~\cite{bart} combines a
+bidirectional encoder with an autoregressive decoder and is pre-trained by corrupting text
+(masking, deleting and shuffling) and learning to reconstruct it; fine-tuned on CNN/DailyMail
+it became one of the strongest summarizers of its time. \textbf{T5} (Raffel et al.,
+2020)~\cite{t5} casts every NLP task as text-to-text, and \textbf{PEGASUS} (Zhang et al.,
+2020)~\cite{pegasus} introduced a pre-training objective designed specifically for
+summarization (gap-sentence generation). \textbf{DistilBART} (Shleifer and Rush,
+2020)~\cite{distilbart} compared ways of compressing BART into a smaller student model and found
+that, on CNN/DailyMail, simply copying a subset of the teacher's layers and fine-tuning
+(``shrink and fine-tune'') works best. Their 12-encoder / 6-decoder-layer student gives close to
+BART-level quality at a much lower inference cost -- the model we use as our abstractive
+summarizer.
+
+\subsection{Instruction-Tuned LLMs and In-Context Learning}
+\textbf{GPT-3} (Brown et al., 2020)~\cite{gpt3} showed that a large enough language model can
+perform a new task from just a few examples written into its prompt (\emph{few-shot in-context
+learning}), with no change to its weights. \textbf{FLAN} (Wei et al., 2022)~\cite{flan} showed
+that fine-tuning a model on many tasks phrased as natural-language instructions makes it much
+better at following new instructions, and \textbf{FLAN-T5} (Chung et al., 2022)~\cite{flant5}
+scaled this instruction tuning to more than a thousand tasks. FLAN-T5 is the generator in our
+RAG method because it is trained to read an instruction with examples and imitate them.
+
+\subsection{Retrieval-Augmented Generation}
+\textbf{RAG} (Lewis et al., 2020)~\cite{rag} splits generation into two steps: first
+\emph{retrieve} relevant items from an external collection using dense vector similarity, then
+\emph{generate} the answer conditioned on both the input and the retrieved items. Dense
+retrieval relies on sentence embeddings such as \textbf{Sentence-BERT} (Reimers and Gurevych,
+2019)~\cite{sbert}, which map texts with similar meaning to nearby vectors. In its common form,
+surveyed in~\cite{ragsurvey}, RAG retrieves additional \emph{content} (related passages or
+documents) so that the generator has more information to draw on; when the task is
+summarization, placing extra source text in the input can also encourage the generator to copy
+from it rather than compress. A separate research
+thread retrieves \emph{demonstrations} instead of content: \textbf{Liu et al.\
+(2022)}~\cite{liu2022} showed that choosing in-context examples that are semantically similar
+to the test input improves GPT-3's few-shot performance, and \textbf{Rubin et al.\
+(2022)}~\cite{rubin2022} trained a retriever specifically to select good prompt examples. Our
+RAG method follows this \emph{demonstration retrieval} idea.
+
+\subsection{Evaluation of Summaries}
+\textbf{ROUGE} (Lin, 2004)~\cite{rouge} is the standard summarization metric; it counts
+overlapping words (ROUGE-1), word pairs (ROUGE-2) and the longest common subsequence (ROUGE-L)
+between a generated and a reference summary. Because ROUGE gives no credit to a correct
+paraphrase, \textbf{BERTScore} (Zhang et al., 2020)~\cite{bertscore} instead compares
+contextual token embeddings, so ``car'' and ``automobile'' are recognized as similar. We report
+both.
+
+\subsection{Summary of Surveyed Work}
+
+\begin{table}[H]
+\centering
+\caption{Summary of the surveyed literature}
+\label{tab:lit}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{2.2cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Work} & \textbf{Type} & \textbf{Key idea} & \textbf{Limitation / relevance to us} \\
+\midrule
+Luhn (1958) & Extractive & Sentence score from frequent significant words & Ignores relations between sentences \\
+Edmundson (1969) & Extractive & Adds position, title and cue-phrase features & Hand-tuned weights \\
+TextRank / LexRank (2004) & Extractive, graph & PageRank over a sentence-similarity graph & Cannot paraphrase; \emph{our baseline} \\
+Rush et al.\ (2015) & Abstractive, neural & Attention-based headline generation & Single-sentence outputs only \\
+Nallapati et al.\ (2016) & Abstractive, RNN & Seq2seq on CNN/DailyMail & Repetition, factual errors \\
+See et al.\ (2017) & Hybrid & Pointer-generator with coverage & Still RNN-based; \emph{our dataset version} \\
+BERTSum (2019) & Both & Pre-trained BERT encoder for summarization & Long-input limits \\
+BART (2020) & Abstractive & Denoising seq2seq pre-training & Large and slow on CPU \\
+T5 / PEGASUS (2020) & Abstractive & Text-to-text / gap-sentence pre-training & Need task fine-tuning \\
+DistilBART (2020) & Abstractive & Distilled BART, 6-layer decoder & \emph{Our abstractive model} \\
+GPT-3 (2020) & LLM & Few-shot in-context learning & Very large, closed \\
+FLAN / FLAN-T5 (2022) & LLM & Instruction tuning on many tasks & Not specialized for news; \emph{our RAG generator} \\
+RAG (2020) & Retrieval + gen. & Retrieve-then-generate with dense vectors & Usually retrieves content \\
+Liu / Rubin et al.\ (2022) & ICL retrieval & Retrieve similar examples as demonstrations & \emph{Basis of our RAG design} \\
+ROUGE / BERTScore & Evaluation & Lexical / semantic similarity to reference & \emph{Our metrics} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Existing Comparable Projects and the Research Gap}
+Comparing TextRank against a BART-family model on CNN/DailyMail is a common study design, and
+several openly available student and open-source projects do exactly this, for example the
+\emph{Automatic-Text-Summarizer} project~\cite{atsgithub}, which evaluates Lead-3, a
+frequency-based method and TextRank against DistilBART on 50 CNN/DailyMail test articles with
+ROUGE, and also reports processing time per method. The general pattern in such comparisons --
+a fine-tuned abstractive model scores higher on ROUGE than TextRank but costs far more
+computation -- is also what we observe in our own results (Section~\ref{sec:method}).
+
+What we did \emph{not} find was a comparable project that:
+\begin{enumerate}[leftmargin=1.6em]
+  \item adds a third, retrieval-augmented method and scores all three methods in the
+        \emph{same} harness, on the \emph{same} articles, with the \emph{same} metrics;
+  \item uses retrieval to fetch \emph{worked examples} (article + human summary) to teach the
+        model the summary style, rather than fetching extra content about the article; and
+  \item enforces a strict train/test separation between the retrieval knowledge base and the
+        evaluated articles, so that an article can never retrieve its own answer.
+\end{enumerate}
+This project addresses that gap. We do not claim to beat state-of-the-art scores; our
+contribution is a small, fully reproducible, honest three-way comparison built entirely from
+open-source components.
+
+% ============================================================
+%  3. PROPOSED METHODOLOGY
+% ============================================================
+\section{Proposed Methodology}
+\label{sec:method}
+
+\subsection{What We Have Done -- Methods Used}
+
+\subsubsection{Overall Architecture}
+The project is a Python pipeline made of small, independent modules. Every module passes plain
+Python dictionaries of the form \code{\{id, article, reference\_summary\}} to the next one, and
+each summarizer adds its own key (\code{extractive\_summary}, \code{llm\_summary},
+\code{rag\_summary}). No module depends on another module's internals, so each summarizer can
+be tested or replaced on its own. Figure~\ref{fig:pipeline} shows the complete flow orchestrated
+by \code{main.py}.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  font=\small,
+  box/.style={draw, rounded corners=3pt, align=center, minimum height=1.0cm, text width=3.2cm, fill=white},
+  data/.style={box, fill=gray!10},
+  m1/.style={box, fill=cExt!15, draw=cExt!80!black},
+  m2/.style={box, fill=cLlm!15, draw=cLlm!80!black},
+  m3/.style={box, fill=cRag!15, draw=cRag!80!black},
+  arr/.style={-{Stealth[length=2.2mm]}, thick}
+]
+\node[data, text width=7.5cm] (load) at (0,0) {\textbf{data/loader.py}\\ CNN/DailyMail 3.0.0, \emph{test} split -- \NumArticles{} articles};
+\node[data, text width=3.2cm] (kb) at (5.9,0.2) {Knowledge base\\ 150 \emph{train} articles\\ + human summaries};
+\node[m1, text width=3.5cm] (ext) at (-4.4,-2.6) {\textbf{extractive/}\\ TextRank (sumy)\\ top-3 sentences};
+\node[m2, text width=3.5cm] (llm) at (0,-2.6) {\textbf{llm/}\\ DistilBART\\ (fine-tuned on CNN/DM)};
+\node[m3, text width=3.5cm] (rag) at (4.4,-2.6) {\textbf{rag/}\\ retrieve top-2 exemplars\\ $\rightarrow$ FLAN-T5};
+\node[data, text width=9.5cm] (eval) at (0,-5.0) {\textbf{eval/metrics.py}\\ ROUGE-1 / ROUGE-2 / ROUGE-L \quad + \quad BERTScore F1};
+\node[data, text width=9.5cm] (res) at (0,-6.9) {\textbf{results/}\\ per\_article\_summaries.csv \quad method\_comparison.csv};
+\draw[arr] (load.south) -- (ext.north);
+\draw[arr] (load.south) -- (llm.north);
+\draw[arr] (load.south) -- (rag.north);
+\draw[arr, dashed] (kb.south) -- node[right=2pt, font=\scriptsize, align=left]{embed with\\all-MiniLM} ([xshift=12mm]rag.north);
+\draw[arr] (ext.south) -- (eval.north);
+\draw[arr] (llm.south) -- (eval.north);
+\draw[arr] (rag.south) -- (eval.north);
+\draw[arr] (eval) -- (res);
+\end{tikzpicture}
+\caption{End-to-end pipeline orchestrated by \code{main.py}}
+\label{fig:pipeline}
+\end{figure}
+
+\subsubsection{Method 1 -- Extractive Summarization with TextRank}
+TextRank turns the article into a graph. Each sentence is a node, and two sentences are joined
+by an edge whose weight is their similarity, measured by shared words normalized by sentence
+length:
+\begin{equation}
+  \mathrm{Sim}(S_i,S_j)=\frac{\bigl|\{w_k : w_k\in S_i \wedge w_k\in S_j\}\bigr|}{\log|S_i|+\log|S_j|}
+\end{equation}
+Each sentence's importance is then computed with the PageRank update, repeated until the
+scores stop changing:
+\begin{equation}
+  WS(V_i)=(1-d)+d\sum_{V_j\in \mathrm{In}(V_i)}\frac{w_{ji}}{\sum_{V_k\in\mathrm{Out}(V_j)}w_{jk}}\,WS(V_j)
+\end{equation}
+where $d=0.85$ is the damping factor. Intuitively, a sentence is important if it is
+``recommended'' by (similar to) many other important sentences. We keep the \textbf{top three}
+sentences in their original order. Three was chosen because CNN/DailyMail reference summaries
+are typically three to four sentences long, so the baseline is neither rewarded nor punished by
+article length. The implementation is a thin wrapper around the \code{sumy} library.
+
+\subsubsection{Method 2 -- Abstractive Summarization with DistilBART}
+BART~\cite{bart} is an encoder--decoder transformer: the encoder reads the whole article in both
+directions, and the decoder writes the summary word by word. The checkpoint
+\code{sshleifer/distilbart-cnn-12-6}~\cite{distilbart,distilbartcard} is a smaller ``student''
+version (12 encoder layers, 6 decoder layers) of the ``teacher'' \code{bart-large-cnn} (12 + 12
+layers). Shleifer and Rush~\cite{distilbart} compared three ways of building such a student:
+\begin{itemize}[leftmargin=1.6em]
+  \item \textbf{Shrink and fine-tune (SFT):} copy a subset of the teacher's layers into the
+        student and simply fine-tune it on the summarization data with the normal loss;
+  \item \textbf{Knowledge distillation (KD):} train the student to match the teacher's output
+        distribution, with a loss of the general form
+        $\mathcal{L}=\alpha\,\mathrm{CE}(y,p_{\text{s}})+(1-\alpha)\,\mathrm{KL}(p_{\text{t}}\,\|\,p_{\text{s}})$;
+  \item \textbf{Pseudo-labeling (PL):} fine-tune the student on summaries generated by the
+        teacher.
+\end{itemize}
+On CNN/DailyMail they found that the simplest method, SFT, outperforms KD and PL. Removing
+decoder layers is chosen because the decoder runs once per generated token and is therefore the
+expensive part at inference time. Importantly, this checkpoint was fine-tuned \emph{on
+CNN/DailyMail itself} by its authors, so it already knows this dataset's summary style. We use
+it through the Hugging Face \code{pipeline("summarization")} API with the settings in
+Table~\ref{tab:distilbart}; the length bounds are set by us, while the beam-search settings are
+the checkpoint's own defaults.
+
+\begin{table}[H]
+\centering
+\caption{DistilBART inference settings}
+\label{tab:distilbart}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Parameter & Value & Purpose \\
+\midrule
+\code{max\_length} & 130 & Upper bound on summary length (tokens) \\
+\code{min\_length} & 30 & Lower bound on summary length (tokens) \\
+\code{do\_sample} & False & No random sampling -- deterministic output \\
+\code{num\_beams} & 4 & Beam search over 4 candidate sequences (checkpoint default) \\
+\code{length\_penalty} & 2.0 & Favors longer beams (checkpoint default) \\
+\code{no\_repeat\_ngram\_size} & 3 & Never repeats a 3-word phrase (checkpoint default) \\
+\code{truncation} & True & Articles often exceed the 1024-token input limit \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection{Method 3 -- Retrieval-Augmented Generation (RAG)}
+\paragraph{Idea.}
+Instead of fine-tuning a model on the task, we \emph{show} a general-purpose instruction-tuned
+model a few relevant worked examples at the moment it writes the summary. Once a knowledge base
+of human-summarized articles exists, any new article can be summarized in the same style
+without a new human reference and without retraining. The RAG pipeline has three steps.
+
+\paragraph{Step 1 -- Build the knowledge base.}
+We load 150 articles with their human summaries from the CNN/DailyMail \textbf{train} split.
+Each article is converted into a 384-dimensional vector by the sentence-embedding model
+\code{all-MiniLM-L6-v2}~\cite{sbert,minilm}. All vectors are L2-normalized and kept in memory as a
+$150\times 384$ matrix. Because the evaluated articles come from the \textbf{test} split, the
+knowledge base and the evaluation set never overlap.
+
+\begin{notebox}
+\textbf{Why the train/test separation matters.} If the knowledge base contained the evaluated
+articles, an article could retrieve \emph{its own} reference summary as an ``example'' and
+simply copy it, making the RAG scores meaningless. Keeping the two splits disjoint is what makes
+the comparison fair.
+\end{notebox}
+
+\paragraph{Step 2 -- Retrieve.}
+For a new article with embedding $\mathbf{q}$, we compute the cosine similarity to every
+knowledge-base embedding $\mathbf{e}_i$ and take the two best:
+\begin{equation}
+  \mathrm{sim}(\mathbf{q},\mathbf{e}_i)=\frac{\mathbf{q}\cdot\mathbf{e}_i}{\|\mathbf{q}\|\,\|\mathbf{e}_i\|}=\mathbf{q}\cdot\mathbf{e}_i
+  \qquad\qquad
+  \text{top-}k(\mathbf{q})=\operatorname*{arg\,max}_{k}\ \mathrm{sim}(\mathbf{q},\mathbf{e}_i),\quad k=2
+\end{equation}
+Since all vectors have unit length, cosine similarity is just a dot product, so retrieval is one
+matrix--vector multiplication followed by a sort -- no vector database is needed at this scale.
+
+\paragraph{Step 3 -- Generate.}
+The two retrieved pairs are placed in a few-shot prompt (Figure~\ref{fig:prompt}) and passed to
+\code{google/flan-t5-base}.
+
+\begin{figure}[H]
+\begin{lstlisting}[numbers=none,language={}]
+Summarize the article at the end in 2-3 sentences, in the same style as the examples below.
+
+Example 1:
+Article: <retrieved article 1, first 250 characters>
+Summary: <its human-written reference summary>
+
+Example 2:
+Article: <retrieved article 2, first 250 characters>
+Summary: <its human-written reference summary>
+
+Now summarize this article:
+Article: <new article, first 600 characters>
+Summary:
+\end{lstlisting}
+\caption{RAG few-shot prompt template (\code{rag/rag\_summarizer.py})}
+\label{fig:prompt}
+\end{figure}
+
+The character limits (250 per example, 600 for the new article) keep the whole prompt inside
+FLAN-T5-base's 512-token input window~\cite{flant5card}, so the final \code{Summary:} cue --
+which tells the model where to start writing -- is never cut off by truncation. We verified this
+by tokenizing all \NumArticles{} prompts: they range from 393 to 466 tokens (mean 436), so none
+reaches the limit. Generation uses \code{max\_new\_tokens=80}, \code{min\_new\_tokens=10} and
+greedy decoding (one beam, \code{do\_sample=False}).
+
+\paragraph{Why FLAN-T5 and not DistilBART as the RAG generator?}
+DistilBART was fine-tuned for exactly one mapping: \emph{article $\rightarrow$ summary}. It has
+never seen inputs that contain worked examples followed by an instruction, so it would simply
+summarize the whole prompt as one long document. FLAN-T5 was instruction-tuned on a large
+mixture of tasks, including tasks that show examples before asking for a new answer, which is
+exactly what the RAG prompt needs.
+
+\subsubsection{Evaluation Metrics}
+\paragraph{ROUGE.} For n-grams of length $n$,
+\begin{equation}
+  P=\frac{\#\text{matching n-grams}}{\#\text{n-grams in candidate}},\qquad
+  R=\frac{\#\text{matching n-grams}}{\#\text{n-grams in reference}},\qquad
+  F_1=\frac{2PR}{P+R}
+\end{equation}
+ROUGE-1 uses single words and ROUGE-2 uses word pairs, so ROUGE-2 rewards matching
+\emph{phrases}. ROUGE-L uses the longest common subsequence (LCS) of reference $X$ (length $m$)
+and candidate $Y$ (length $n$):
+\begin{equation}
+  R_{lcs}=\frac{\mathrm{LCS}(X,Y)}{m},\qquad P_{lcs}=\frac{\mathrm{LCS}(X,Y)}{n},\qquad
+  F_{lcs}=\frac{(1+\beta^2)R_{lcs}P_{lcs}}{R_{lcs}+\beta^2P_{lcs}},\quad \beta=1
+\end{equation}
+We use the \code{rouge-score} library with stemming enabled and report F1. ROUGE-L is computed
+over the whole summary as one sequence (\code{rougeL}), not sentence by sentence
+(\code{rougeLsum}).
+
+\paragraph{BERTScore.} Every token of the candidate ($y$) and reference ($x$) is embedded with a
+pre-trained contextual model, and each token is matched to its most similar token on the other
+side:
+\begin{equation}
+  P_{\text{BERT}}=\frac{1}{|y|}\sum_{y_i\in y}\max_{x_j\in x}\mathbf{x}_j^{\top}\mathbf{y}_i,\qquad
+  R_{\text{BERT}}=\frac{1}{|x|}\sum_{x_j\in x}\max_{y_i\in y}\mathbf{x}_j^{\top}\mathbf{y}_i,\qquad
+  F_{\text{BERT}}=\frac{2P_{\text{BERT}}R_{\text{BERT}}}{P_{\text{BERT}}+R_{\text{BERT}}}
+\end{equation}
+BERTScore therefore gives credit for paraphrases that ROUGE misses. We use the
+\code{bert-score} library's default English model (\code{roberta-large}) without baseline
+rescaling, so scores fall in a narrow band near 0.85--0.90. We report both families
+because ROUGE alone unfairly penalizes a model for paraphrasing, while BERTScore alone hides
+how closely a summary follows the reference's exact wording.
+
+\subsubsection{Implementation}
+The project is written in Python. Models are run with PyTorch~\cite{pytorch} through the
+Hugging Face \code{transformers} library~\cite{hf}, the dataset is loaded with Hugging Face
+\code{datasets}~\cite{hfdatasets}, and TextRank comes from \code{sumy}~\cite{sumy}.
+Table~\ref{tab:modules} lists the modules, and Table~\ref{tab:config} the main configuration
+values.
+
+\begin{table}[H]
+\centering
+\caption{Project modules}
+\label{tab:modules}
+\small
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+File & Responsibility \\
+\midrule
+\code{main.py} & Orchestrator: loads data, runs the three summarizers (timing each), scores them, writes \code{results/} \\
+\code{data/loader.py} & \code{load\_articles(num\_samples, split)}; used for both the test articles and the RAG knowledge base \\
+\code{extractive/textrank\_summarizer.py} & TextRank via \code{sumy}, top-3 sentences \\
+\code{llm/llm\_summarizer.py} & DistilBART via the Hugging Face \code{summarization} pipeline, cached once per process \\
+\code{rag/retriever.py} & \code{KnowledgeBase}: embeds exemplars with all-MiniLM-L6-v2, \code{top\_k()} by dot product \\
+\code{rag/rag\_summarizer.py} & Builds the 150-article knowledge base, retrieves top-2, builds the prompt, generates with FLAN-T5 \\
+\code{eval/metrics.py} & ROUGE-1/2/L per article and batched BERTScore; aggregates one row per method \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Configuration parameters}
+\label{tab:config}
+\footnotesize
+\begin{tabular}{@{}lll@{}}
+\toprule
+Parameter & Value & Location \\
+\midrule
+\code{NUM\_SAMPLES} & \NumArticles{} & \code{main.py} \\
+Sentences kept by TextRank & 3 & \code{extractive/textrank\_summarizer.py} \\
+DistilBART \code{max\_length} / \code{min\_length} & 130 / 30 & \code{llm/llm\_summarizer.py} \\
+Knowledge base split / size & train / 150 & \code{rag/rag\_summarizer.py} \\
+Retrieved exemplars ($k$) & 2 & \code{rag/rag\_summarizer.py} \\
+Exemplar / query character budget & 250 / 600 & \code{rag/rag\_summarizer.py} \\
+FLAN-T5 \code{max\_new\_tokens} / \code{min\_new\_tokens} & 80 / 10 & \code{rag/rag\_summarizer.py} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Engineering issues we solved.}
+\begin{itemize}[leftmargin=1.6em]
+  \item \textbf{Dependency conflict.} Installing the latest \code{sentence-transformers} upgrades
+        \code{transformers} to version 5, which breaks the DistilBART pipeline verified on
+        \code{transformers==4.57.6}. We pinned \code{sentence-transformers==3.3.1}, the newest
+        release compatible with \code{transformers} 4.x.
+  \item \textbf{Silent length override.} The \code{text2text-generation} pipeline ignores
+        \code{max\_length} and defaults to 256 new tokens, so the RAG generator uses
+        \code{max\_new\_tokens} / \code{min\_new\_tokens} instead.
+  \item \textbf{Prompt truncation.} Character budgets keep the prompt below 512 tokens so the
+        \code{Summary:} cue is never truncated.
+  \item \textbf{Speed.} Models are loaded once and cached at module level, and BERTScore is
+        computed in one batched call per method instead of once per article.
+\end{itemize}
+
+\subsubsection{Experimental Setup}
+\begin{table}[H]
+\centering
+\caption{Hardware and software environment of the recorded run}
+\label{tab:env}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Item & Value \\
+\midrule
+Processor & Intel Core i3-1215U (12th Gen), 8 logical cores -- \textbf{no GPU} \\
+Memory & 8 GB RAM \\
+Operating system & Windows 11 Home \\
+Python & 3.13.6 (virtual environment) \\
+Key libraries & \code{transformers 4.57.6}, \code{sentence-transformers 3.3.1}, \code{torch} (CPU), \\
+              & \code{datasets}, \code{sumy}, \code{nltk}, \code{rouge-score}, \code{bert-score}, \code{pandas} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Figure~\ref{fig:shot-env} shows the environment being set up on this machine.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth]{figures/screenshot_environment.png}
+\caption{Screenshot -- Python virtual environment with the installed project dependencies}
+\label{fig:shot-env}
+\end{figure}
+
+% ------------------------------------------------------------
+\subsection{Dataset}
+We use the \textbf{CNN/DailyMail} corpus~\cite{hermann2015,see2017}, the most widely used
+benchmark for news summarization. Each record contains a full news article from CNN or the Daily
+Mail and a set of human-written bullet-point ``highlights'', which serve as the reference
+summary. Using this standard benchmark keeps our numbers meaningful to other work.
+
+\begin{table}[H]
+\centering
+\caption{Dataset summary}
+\label{tab:dataset}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Field & Detail \\
+\midrule
+Name & CNN/DailyMail \\
+Version & 3.0.0 (non-anonymized) \\
+Source & \code{abisee/cnn\_dailymail} on the Hugging Face Hub \\
+Full size & about 287k train / 13.4k validation / 11.5k test pairs \\
+Fields used & \code{id}, \code{article}, \code{highlights} (reference summary) \\
+Evaluation set & first \NumArticles{} articles of the \emph{test} split \\
+RAG knowledge base & first 150 \emph{train} articles (disjoint from evaluation) \\
+Average article length (evaluated set) & \AvgArticleWords{} words \\
+Average reference summary length & \AvgRefWords{} words \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Every record is normalized by \code{data/loader.py} into the shape
+\[\texttt{\{"id", "article", "reference\_summary"\}}\]
+before any summarizer sees it, so no other module needs to know about the Hugging Face
+\code{datasets} API.
+
+% ------------------------------------------------------------
+\subsection{Performance}
+
+\subsubsection{Running the Pipeline}
+The complete experiment is run with one command, \code{python main.py}.
+Figure~\ref{fig:shot-run} is a screenshot of the actual run on our machine: it loads the
+articles, runs the three summarizers (printing the time each one took), scores them and prints
+the comparison table.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\linewidth]{figures/screenshot_run.png}
+\caption{Screenshot -- full run of \code{python main.py} with the final comparison table}
+\label{fig:shot-run}
+\end{figure}
+
+\subsubsection{Quantitative Results}
+Table~\ref{tab:results} gives the average scores over the \NumArticles{} test articles, and
+Figure~\ref{fig:bars} shows them graphically.
+
+\begin{table}[H]
+\centering
+\caption{Method comparison -- higher is better for every column}
+\label{tab:results}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Method & ROUGE-1 & ROUGE-2 & ROUGE-L & BERTScore F1 \\
+\midrule
+Extractive (TextRank)     & \RougeOneExt & \RougeTwoExt & \RougeLExt & \BertExt \\
+RAG (FLAN-T5 + retrieval) & \RougeOneRag & \RougeTwoRag & \RougeLRag & \BertRag \\
+Abstractive (DistilBART)  & \textbf{\RougeOneLlm} & \textbf{\RougeTwoLlm} & \textbf{\RougeLLlm} & \textbf{\BertLlm} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  ybar=4pt, bar width=20pt, width=\linewidth, height=7cm,
+  symbolic x coords={ROUGE-1,ROUGE-2,ROUGE-L},
+  xtick=data, ymin=0, ymax=0.42, ylabel={F1 score},
+  yticklabel style={/pgf/number format/fixed, /pgf/number format/precision=1},
+  legend style={at={(0.5,1.04)},anchor=south,legend columns=3,draw=none,font=\small,
+                /tikz/every even column/.append style={column sep=0.6cm}},
+  nodes near coords, nodes near coords style={font=\tiny, /pgf/number format/fixed, /pgf/number format/fixed zerofill, /pgf/number format/precision=3},
+  enlarge x limits=0.2, ymajorgrids, grid style={gray!20}
+]
+\addplot[fill=cExt, draw=cExt!70!black] coordinates {(ROUGE-1,\RougeOneExt) (ROUGE-2,\RougeTwoExt) (ROUGE-L,\RougeLExt)};
+\addplot[fill=cRag, draw=cRag!70!black] coordinates {(ROUGE-1,\RougeOneRag) (ROUGE-2,\RougeTwoRag) (ROUGE-L,\RougeLRag)};
+\addplot[fill=cLlm, draw=cLlm!70!black] coordinates {(ROUGE-1,\RougeOneLlm) (ROUGE-2,\RougeTwoLlm) (ROUGE-L,\RougeLLlm)};
+\legend{TextRank, RAG (FLAN-T5), DistilBART}
+\end{axis}
+\end{tikzpicture}
+\caption{ROUGE scores of the three methods}
+\label{fig:bars}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Relative improvement over the extractive (TextRank) baseline}
+\label{tab:gains}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Metric & RAG vs.\ TextRank & DistilBART vs.\ TextRank & DistilBART vs.\ RAG \\
+\midrule
+ROUGE-1      & \RougeOneRagGain & \RougeOneLlmGain & \RougeOneLlmOverRag \\
+ROUGE-2      & \RougeTwoRagGain & \RougeTwoLlmGain & \RougeTwoLlmOverRag \\
+ROUGE-L      & \RougeLRagGain   & \RougeLLlmGain   & \RougeLLlmOverRag \\
+BERTScore F1 & \BertRagGain     & \BertLlmGain     & \BertLlmOverRag \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection{A Note on ``Accuracy''}
+Summarization has no single correct answer: many different summaries of the same article can
+all be good. For this reason the usual classification measure, \emph{accuracy} (fraction of
+predictions that exactly match the label), does not apply, and the field instead measures how
+\emph{close} a generated summary is to a human one. If a single accuracy-like percentage is
+needed, BERTScore F1 is the most suitable of our metrics, because it measures how much of the
+reference's \emph{meaning} the generated summary captures. It should be read as a
+\emph{similarity}, not as a fraction of correct answers, and because it is not rescaled it never
+approaches 0\% even for unrelated text. Expressed as a percentage, the semantic similarity to the
+human summary is
+\textbf{\BertExtPct\%} for TextRank, \textbf{\BertRagPct\%} for RAG and
+\textbf{\BertLlmPct\%} for DistilBART.
+
+\subsubsection{Per-Article Analysis}
+Averages can hide how consistent a method is, so we also compared the three methods article by
+article using ROUGE-L (full table in Appendix~\ref{app:perarticle}).
+
+\begin{table}[H]
+\centering
+\caption{Per-article behavior and summary characteristics (\NumArticles{} articles)}
+\label{tab:perarticle-summary}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+ & TextRank & RAG & DistilBART \\
+\midrule
+Articles where the method has the best ROUGE-L & \WinsExt & \WinsRag & \WinsLlm \\
+Average summary length (words)               & \AvgWordsExt & \AvgWordsRag & \AvgWordsLlm \\
+Summary length as \% of article length       & \CompressionExt\% & \CompressionRag\% & \CompressionLlm\% \\
+Summary word-pairs copied verbatim from article & \CopiedExt\% & \CopiedRag\% & \CopiedLlm\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Several observations follow from Table~\ref{tab:perarticle-summary}:
+\begin{itemize}[leftmargin=1.6em]
+  \item \textbf{Consistency.} DistilBART gives the best summary for \WinsLlm{} of the
+        \NumArticles{} articles, RAG for \WinsRag{} and TextRank for only \WinsExt. RAG beats
+        TextRank on \RagBeatsExt{} of the \NumArticles{} articles, so its advantage is not
+        caused by a few outliers.
+  \item \textbf{Length.} The human reference summaries average \AvgRefWords{} words.
+        TextRank's three full sentences are much longer (\AvgWordsExt{} words), which lowers its
+        precision. RAG's summaries are much shorter (\AvgWordsRag{} words), which lowers its
+        recall. DistilBART (\AvgWordsLlm{} words) is closest to the reference length, which is
+        one reason for its higher F1 scores.
+  \item \textbf{How abstractive?} TextRank copies whole sentences, so \CopiedExt\% of its word
+        pairs appear verbatim in the article. The generative methods copy less (RAG \CopiedRag\%,
+        DistilBART \CopiedLlm\%): they still reuse much of the article's wording, as CNN/DailyMail
+        highlights themselves do, but roughly a quarter to a third of their word pairs are newly
+        written.
+\end{itemize}
+
+\subsubsection{Running Time}
+\begin{table}[H]
+\centering
+\caption{Measured running time on the CPU-only laptop (includes model loading)}
+\label{tab:time}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Method & Total time (s) & Per article (s) \\
+\midrule
+Extractive (TextRank)     & \TimeExt & \TimeExtPerArticle \\
+Abstractive (DistilBART)  & \TimeLlm & \TimeLlmPerArticle \\
+RAG (retrieval + FLAN-T5) & \TimeRag & \TimeRagPerArticle \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+TextRank finishes almost instantly, while the two neural methods dominate the running time. The
+RAG time also includes building the 150-article knowledge base (loading the articles and
+embedding them once).
+
+\subsubsection{Qualitative Example}
+The following example is taken directly from \code{results/per\_article\_summaries.csv}
+(article \code{\ExampleId}). It is included because it is \emph{not} flattering to RAG.
+
+\begin{keybox}[title=Reference (human) summary]
+\ExampleRef
+\end{keybox}
+\begin{keybox}[title={Extractive -- TextRank \hfill ROUGE-L \ExampleRougeLExt},colframe=cExt,colback=cExt!4]
+\ExampleExt
+\end{keybox}
+\begin{keybox}[title={RAG -- FLAN-T5 + retrieval \hfill ROUGE-L \ExampleRougeLRag},colframe=cRag,colback=cRag!4]
+\ExampleRag
+\end{keybox}
+\begin{keybox}[title={Abstractive -- DistilBART \hfill ROUGE-L \ExampleRougeLLlm},colframe=cLlm,colback=cLlm!4]
+\ExampleLlm
+\end{keybox}
+
+The article discusses several celebrities' performances of the U.S.\ national anthem.
+TextRank copies three literal sentences and misses Roseanne Barr completely. RAG follows the
+article's opening anecdote and does not reach the Whitney Houston / Roseanne Barr contrast that
+the reference is built around. DistilBART reaches further into the article and compresses
+several separate examples into short clauses, which is closest to the reference.
+
+\paragraph{What did retrieval return for this article?}
+Figure~\ref{fig:shot-retrieval} shows the two exemplars that the knowledge base returned.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\linewidth]{figures/screenshot_retrieval.png}
+\caption{Screenshot -- the top-2 exemplars retrieved for the national-anthem article}
+\label{fig:shot-retrieval}
+\end{figure}
+
+\begin{itemize}[leftmargin=1.6em]
+  \item \textbf{Exemplar 1} (cosine similarity \ExemplarSimA): \emph{\ExemplarArticleA}\\
+        Summary: \ExemplarSummaryA
+  \item \textbf{Exemplar 2} (cosine similarity \ExemplarSimB): \emph{\ExemplarArticleB}\\
+        Summary: \ExemplarSummaryB
+\end{itemize}
+
+Neither exemplar shares much exact vocabulary with the national-anthem article, yet both were
+retrieved on a real semantic link (music and celebrity). Retrieval was therefore sensible, but
+neither exemplar's summary demonstrated the ``contrast two extremes'' structure the reference
+uses, and FLAN-T5-base followed the article's own order instead.
+
+\subsubsection{Discussion}
+\begin{itemize}[leftmargin=1.6em]
+  \item \textbf{Consistent ranking.} DistilBART $>$ RAG $>$ TextRank on all four metrics.
+  \item \textbf{RAG vs.\ TextRank.} RAG improves on the extractive baseline on every metric,
+        most clearly on ROUGE-2 (\RougeTwoRagGain), which measures phrase-level agreement. A
+        small, general-purpose model that was never trained for this task produces summaries
+        much closer to human phrasing simply by being shown two retrieved examples. This is the
+        central positive result of the project.
+  \item \textbf{RAG vs.\ DistilBART.} RAG does not reach DistilBART. The reason is not the
+        retrieval step: DistilBART's weights were fine-tuned directly on CNN/DailyMail, while
+        FLAN-T5-base sees only two examples per article, and only the first 600 characters of the
+        article (because of its 512-token input limit), whereas DistilBART reads up to 1024
+        tokens.
+  \item \textbf{BERTScore is compressed.} All three BERTScores lie close together because any
+        fluent English news text already shares much meaning with the reference; the
+        differences are nevertheless in the same order as ROUGE.
+  \item \textbf{Cost.} TextRank is essentially free to run; the neural methods give better
+        summaries at a much higher computational cost.
+  \item \textbf{Why our absolute scores are lower than published ones.} Published CNN/DailyMail
+        results are usually computed over the full 11,490-article test split, often report
+        ROUGE-L in its sentence-level form (\code{rougeLsum}), and use the checkpoint's own length
+        settings. We evaluate \NumArticles{} articles, use whole-summary \code{rougeL}, and set our
+        own length bounds (130/30 tokens). Our numbers are therefore meant for comparing the three
+        methods \emph{with each other} under identical conditions, not for comparison with
+        leaderboard figures.
+\end{itemize}
+
+% ============================================================
+%  4. CONCLUSION
+% ============================================================
+\section{Conclusion}
+\label{sec:conclusion}
+We designed, implemented and evaluated a controlled three-way comparison of automatic text
+summarization methods on the CNN/DailyMail benchmark: a graph-based extractive method
+(TextRank), a distilled transformer fine-tuned for news summarization (DistilBART), and a
+retrieval-augmented method in which FLAN-T5 is guided by two human-summarized examples retrieved
+from a disjoint knowledge base.
+
+Because all three methods summarized the same \NumArticles{} articles and were scored by the same
+ROUGE and BERTScore harness, the results are directly comparable. DistilBART scored best on
+every metric (ROUGE-1 \RougeOneLlm, ROUGE-2 \RougeTwoLlm, ROUGE-L \RougeLLlm, BERTScore
+\BertLlm), reflecting the value of task-specific fine-tuning. RAG came second and beat the
+extractive baseline on every metric, including a \RougeTwoRagGain{} gain on ROUGE-2, showing that
+retrieval-guided prompting can substantially improve a general-purpose model with no training at
+all. TextRank, which receives neither training nor guidance, was last but by far the fastest.
+
+The project shows that a meaningful, reproducible summarization study, including a working RAG
+pipeline with a proper train/test separation, can be built entirely from open-source components
+on an ordinary CPU-only laptop, without paid APIs, GPUs or model training.
+
+% ============================================================
+%  5. FUTURE SCOPE
+% ============================================================
+\section{Future Scope}
+\label{sec:future}
+\begin{enumerate}[leftmargin=1.6em]
+  \item \textbf{Larger evaluation.} Increase \code{NUM\_SAMPLES} from \NumArticles{} toward
+        the full 11,490-article test split once GPU access is available, and add statistical
+        significance tests between methods.
+  \item \textbf{Tune the RAG design.} Grow the knowledge base beyond 150 exemplars and vary the
+        number of retrieved examples $k$ to measure how retrieval size affects quality.
+  \item \textbf{Better retrieval targets.} Retrieve examples whose \emph{summary structure}
+        matches the query (not only its topic), or combine example retrieval with content
+        retrieval.
+  \item \textbf{Stronger generators.} Try larger instruction-tuned models (e.g.\
+        \code{flan-t5-large}) or long-context models so that the whole article fits in the
+        prompt instead of the first 600 characters.
+  \item \textbf{More baselines.} Add LexRank or a TF-IDF centroid method on the extractive side,
+        and \code{bart-large-cnn} or PEGASUS on the abstractive side.
+  \item \textbf{Fine-tuning.} Fine-tune FLAN-T5 on CNN/DailyMail (with and without retrieval) to
+        separate the effect of training from the effect of retrieval.
+  \item \textbf{Factual-consistency checks.} Add an error analysis of hallucination, redundancy
+        and truncation, and metrics that check factual consistency with the source.
+  \item \textbf{User interface.} Wrap the pipeline in a simple web app where a user can paste an
+        article and compare the three summaries side by side.
+  \item \textbf{Other languages and domains.} Apply the same harness to Bengali or Hindi news,
+        or to scientific and legal documents.
+\end{enumerate}
+
+% ============================================================
+%  6. README / GITHUB
+% ============================================================
+\section{README.md File (GitHub Link)}
+\label{sec:readme}
+
+The complete source code, results and documentation are published on GitHub:
+
+\begin{keybox}[title=GitHub repository]
+\centering\large \url{\githubURL}
+\end{keybox}
+
+The repository's \code{README.md} is the project's main documentation page on GitHub. It
+contains the following sections:
+
+\begin{table}[H]
+\centering
+\caption{Contents of \code{README.md}}
+\label{tab:readme}
+\small
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+README section & What it contains \\
+\midrule
+Overview \& Key Findings & What the project does, the three methods compared, and a one-table summary of the results \\
+Project Information & Repository link, course, guide, department, institution, authors and roll numbers \\
+Methodology \& Pipeline Flow & The steps of the pipeline, with a Mermaid flowchart \\
+The Three Approaches in Detail & One subsection per method (TextRank, DistilBART, RAG), each with its own flow diagram, settings table, strengths and weaknesses, plus the RAG prompt template and a side-by-side comparison \\
+Architecture \& System Modules & How \code{main.py} orchestrates the modules; one line per module \\
+File Structure & Directory tree of the repository \\
+Setup \& Usage & Cloning, creating the virtual environment, installing dependencies, running \code{main.py} and regenerating the charts \\
+Evaluation Metrics & ROUGE-1/2/L and BERTScore explained \\
+Results & Comparison table and six charts generated from \code{results/}: overall scores, gain over TextRank, per-article ROUGE-L, wins per article, summary length and copying, running time \\
+Worked Example & The national-anthem article summarized by all three methods \\
+Screenshots & Full pipeline run, RAG retrieval output and the Python environment \\
+Dataset, Models \& Libraries & CNN/DailyMail details and every model/library used \\
+Limitations \& Future Work & Known limitations and planned improvements \\
+Authors \& Disclaimer & Authors, guide and the assignment disclaimer \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\noindent\textbf{Repository structure.}\par\smallskip
+\begin{lstlisting}[numbers=none,language={}]
+Text-Summarization-LLM/
+|-- main.py                   Entry point: runs all three methods and scores them
+|-- requirements.txt           Pinned Python dependencies
+|-- README.md                  Project documentation
+|-- data/loader.py             CNN/DailyMail loading (test articles + RAG knowledge base)
+|-- extractive/textrank_summarizer.py   TextRank (sumy)
+|-- llm/llm_summarizer.py      DistilBART (Hugging Face transformers)
+|-- rag/retriever.py           Knowledge base + cosine-similarity retrieval
+|-- rag/rag_summarizer.py      Few-shot prompt + FLAN-T5 generation
+|-- eval/metrics.py            ROUGE + BERTScore
+|-- results/method_comparison.csv       Final comparison table
+|-- docs/make_figures.py       Draws the README charts from results/
+`-- docs/figures/              Charts and screenshots used in the README
+\end{lstlisting}
+
+\noindent\textbf{How to run (from the README).}\par\smallskip
+\begin{lstlisting}[numbers=none,language=bash]
+git clone https://github.com/Subhajit267/Text-Summarization-LLM.git
+cd Text-Summarization-LLM
+python -m venv .venv
+.venv\Scripts\activate      # Linux/macOS: source .venv/bin/activate
+pip install -r requirements.txt
+python main.py
+\end{lstlisting}
+
+% ============================================================
+%  REFERENCES
+% ============================================================
+\clearpage
+\phantomsection
+\addcontentsline{toc}{section}{References}
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+% ============================================================
+%  APPENDICES
+% ============================================================
+\clearpage
+\appendix
+\section{Per-Article ROUGE-L Scores}
+\label{app:perarticle}
+Best score per article in bold.
+
+\begin{center}
+\small
+\begin{longtable}{@{}rlccc@{}}
+\toprule
+\# & Article id & TextRank & RAG & DistilBART \\
+\midrule
+\endhead
+\input{generated/per_article_table.tex}
+\end{longtable}
+\end{center}
+
+\section{Source Code of the RAG Module}
+\lstinputlisting[language=Python,caption={\code{rag/retriever.py}},firstline=26]{code/rag/retriever.py}
+\lstinputlisting[language=Python,caption={\code{rag/rag\_summarizer.py}},firstline=26]{code/rag/rag_summarizer.py}
+
+\section{Source Code of the Orchestrator}
+\lstinputlisting[language=Python,caption={\code{main.py}},firstline=28]{code/main.py}
+
+\end{document}
